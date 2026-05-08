@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gringo Style - Faceless AI Editor</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&display=swap" rel="stylesheet">
+    
+    <!-- React & Babel -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { font-family: 'Montserrat', sans-serif; }
+        
+        /* Estilo Gringo de Legendas */
+        .gringo-text {
+            color: white;
+            text-transform: uppercase;
+            text-shadow: 
+                3px 3px 0 #000,
+                -1.5px -1.5px 0 #000,  
+                1.5px -1.5px 0 #000,
+                -1.5px 1.5px 0 #000,
+                1.5px 1.5px 0 #000,
+                0px 5px 20px rgba(0,0,0,0.9);
+            font-weight: 900;
+        }
+
+        .highlight-yellow { color: #FFE800; }
+        .highlight-green { color: #00FF66; }
+        .highlight-red { color: #FF0055; }
+
+        /* Animação de "Pop" da Legenda */
+        @keyframes popIn {
+            0% { transform: scale(0.3) translateY(20px) rotate(-5deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+        }
+        .animate-pop {
+            display: inline-block;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+        }
+
+        /* Efeitos visuais dinâmicos no fundo */
+        .grid-bg {
+            background-size: 50px 50px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            animation: moveGrid 4s linear infinite;
+        }
+        @keyframes moveGrid {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+        
+        /* Flash Branco para transições */
+        @keyframes flashImpact {
+            0% { opacity: 1; background: white; }
+            100% { opacity: 0; background: transparent; }
+        }
+        .flash-effect { animation: flashImpact 0.5s ease-out forwards; }
+
+        /* -- NOVAS ANIMAÇÕES DE MOTION GRAPHICS (Corrigidas para manter no centro) -- */
+        
+        /* 1. Pop-up Dinheiro (Slide Up Fade) */
+        @keyframes slideUpFade {
+            0% { transform: translateX(-50%) translateY(40px) scale(0.8); opacity: 0; }
+            15% { transform: translateX(-50%) translateY(0) scale(1.05); opacity: 1; }
+            25% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+            80% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateX(-50%) translateY(-30px) scale(0.9); opacity: 0; }
+        }
+        .asset-popup { animation: slideUpFade 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+        /* 2. Stamp Confidencial (Slam Down) */
+        @keyframes stampSlam {
+            0% { transform: translateX(-50%) scale(3) rotate(15deg); opacity: 0; }
+            15% { transform: translateX(-50%) scale(0.9) rotate(-5deg); opacity: 1; }
+            20% { transform: translateX(-50%) scale(1) rotate(-5deg); opacity: 1; }
+            80% { transform: translateX(-50%) scale(1) rotate(-5deg); opacity: 1; }
+            100% { transform: translateX(-50%) scale(0) rotate(-20deg); opacity: 0; }
+        }
+        .asset-stamp { animation: stampSlam 2.5s cubic-bezier(0.1, 0.9, 0.2, 1) forwards; }
+
+        /* 3. Tech Scanner (Spin) */
+        @keyframes spinPulse {
+            0% { transform: rotate(0deg) scale(0.9); opacity: 0; }
+            10% { opacity: 1; transform: rotate(36deg) scale(1); }
+            90% { opacity: 1; transform: rotate(324deg) scale(1); }
+            100% { transform: rotate(360deg) scale(0.5); opacity: 0; }
+        }
+        .asset-tech { animation: spinPulse 3s linear forwards; }
+        
+        /* 4. Seta Neon (Bounce e Fade) */
+        @keyframes bounceNeon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(20px); }
+        }
+        .asset-arrow { animation: bounceNeon 0.5s ease-in-out infinite; }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+            10% { opacity: 1; transform: translateX(-50%) scale(1); }
+            90% { opacity: 1; transform: translateX(-50%) scale(1); }
+            100% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+        }
+        .asset-arrow-container { animation: fadeInOut 3.5s forwards; }
+
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-[#111] text-white m-0 p-0 overflow-hidden w-screen h-screen">
+
+    <div id="root" class="w-full h-full"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const subtitleData = [
+            { id: 1, start: 0.080, end: 1.520, text: "Faceless AI pages are" },
+            { id: 2, start: 1.520, end: 2.960, text: "quietly making more money" },
+            { id: 3, start: 2.960, end: 5.240, text: "than 99% of real influencers" },
+            { id: 4, start: 5.240, end: 5.760, text: "right now." },
+            { id: 5, start: 5.760, end: 7.000, text: "Nobody's talking about it" },
+            { id: 6, start: 7.000, end: 8.160, text: "because the people doing it" },
+            { id: 7, start: 8.160, end: 9.720, text: "don't want competition." },
+            { id: 8, start: 9.720, end: 10.600, text: "They post," },
+            { id: 9, start: 10.600, end: 11.960, text: "they collect brand deals." },
+            { id: 10, start: 11.960, end: 13.200, text: "They stay anonymous" },
+            { id: 11, start: 13.200, end: 14.320, text: "inside our school," },
+            { id: 12, start: 14.320, end: 15.000, text: "we break down" },
+            { id: 13, start: 15.000, end: 15.960, text: "the whole playbook." },
+            { id: 14, start: 15.960, end: 17.080, text: "The AI models," },
+            { id: 15, start: 17.080, end: 18.480, text: "the niches that convert" },
+            { id: 16, start: 18.480, end: 20.400, text: "the exact monetization path." },
+            { id: 17, start: 20.400, end: 22.000, text: "Free to join link below." }
+        ];
+
+        const KEYWORDS = {
+            yellow: ["money", "influencers", "playbook", "models", "niches", "convert"],
+            green: ["AI", "monetization", "Free", "brand", "deals"],
+            red: ["Nobody's", "competition", "anonymous"]
+        };
+
+        const IconBase = ({ children, size = 20, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>
+        );
+        const Play = () => <IconBase><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></IconBase>;
+        const Pause = () => <IconBase><rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/></IconBase>;
+        const Zap = () => <IconBase><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor"/></IconBase>;
+        const Flame = () => <IconBase><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></IconBase>;
+        const ArrowDown = () => <IconBase><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></IconBase>;
+        const TrendingUp = () => <IconBase><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></IconBase>;
+
+        function App() {
+            const [isPlaying, setIsPlaying] = useState(false);
+            const [activeSubtitle, setActiveSubtitle] = useState(null);
+            const [localVideoUrl, setLocalVideoUrl] = useState('');
+            const [bgMode, setBgMode] = useState('chroma');
+            const [flash, setFlash] = useState(false);
+            const [currentTime, setCurrentTime] = useState(0); 
+            
+            const videoRef = useRef(null);
+            const canvasRef = useRef(null);
+            const timeRef = useRef(0);
+            const activeSubRef = useRef(null);
+            
+            const totalDuration = 22.0;
+
+            const getCameraTransform = (time) => {
+                if (time < 2.9) return "scale(1.05) translate(0px, 0px)"; 
+                if (time >= 2.9 && time < 5.7) return "scale(1.25) translate(-15px, 10px) rotate(-1deg)"; 
+                if (time >= 5.7 && time < 8.1) return "scale(1.1) translate(10px, -5px)"; 
+                if (time >= 8.1 && time < 10.6) return "scale(1.3) translate(0px, 15px)"; 
+                if (time >= 10.6 && time < 13.2) return "scale(1.15) translate(-5px, 0px) rotate(1deg)"; 
+                if (time >= 13.2 && time < 17.0) return "scale(1.35) translate(15px, -10px) rotate(-1deg)"; 
+                if (time >= 17.0 && time < 20.4) return "scale(1.05) translate(0px, 0px)"; 
+                return "scale(1.2) translate(0px, -15px)"; 
+            };
+
+            const triggerFlash = () => {
+                setFlash(true);
+                setTimeout(() => setFlash(false), 500);
+            };
+
+            const drawCanvasHUD = (ctx, time, w, h) => {
+                ctx.clearRect(0, 0, w, h);
+
+                const drawCorner = (x, y, flipX, flipY) => {
+                    ctx.beginPath();
+                    ctx.moveTo(x + (flipX ? -30 : 30), y);
+                    ctx.lineTo(x, y);
+                    ctx.lineTo(x, y + (flipY ? -30 : 30));
+                    ctx.strokeStyle = "rgba(255,255,255,0.3)";
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                };
+                const margin = 30;
+                drawCorner(margin, margin, false, false);
+                drawCorner(w - margin, margin, true, false);
+                drawCorner(margin, h - margin, false, true);
+                drawCorner(w - margin, h - margin, true, true);
+
+                if (Math.floor(time * 2) % 2 === 0) {
+                    ctx.fillStyle = "#FF0055";
+                    ctx.beginPath();
+                    ctx.arc(margin + 20, margin + 20, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "white";
+                    ctx.font = "bold 16px Montserrat";
+                    ctx.textAlign = "left";
+                    ctx.fillText("REC", margin + 35, margin + 25);
+                }
+                
+                ctx.fillStyle = "rgba(255,255,255,0.6)";
+                ctx.font = "bold 16px monospace";
+                ctx.textAlign = "right";
+                const timeStr = `TC: 00:00:${time.toFixed(2).padStart(5, '0')}`;
+                ctx.fillText(timeStr, w - margin - 10, margin + 25);
+
+                const numBars = 15;
+                const barWidth = 6;
+                const spacing = 10;
+                const startX = w / 2 - ((numBars * spacing) / 2);
+                for(let i=0; i<numBars; i++) {
+                    const noise = Math.sin(time * 10 + i) * Math.cos(time * 15 - i);
+                    const barHeight = 10 + Math.abs(noise) * 25;
+                    ctx.fillStyle = `rgba(0, 255, 102, ${0.3 + Math.abs(noise)*0.5})`;
+                    ctx.fillRect(startX + i * spacing, margin, barWidth, barHeight);
+                }
+            };
+
+            const togglePlay = () => {
+                const newState = !isPlaying;
+                setIsPlaying(newState);
+                if (videoRef.current) {
+                    if (newState) videoRef.current.play().catch(()=>{});
+                    else videoRef.current.pause();
+                }
+            };
+
+            useEffect(() => {
+                let frameId;
+                let lastNow = performance.now();
+
+                const update = (now) => {
+                    if (isPlaying) {
+                        const delta = (now - lastNow) / 1000;
+                        
+                        if (videoRef.current && bgMode === 'video' && videoRef.current.readyState >= 2) {
+                            timeRef.current = videoRef.current.currentTime;
+                        } else {
+                            timeRef.current += delta;
+                        }
+
+                        if (timeRef.current >= totalDuration) {
+                            timeRef.current = 0;
+                            setIsPlaying(false);
+                            if (videoRef.current) videoRef.current.currentTime = 0;
+                        }
+
+                        setCurrentTime(timeRef.current);
+
+                        if (canvasRef.current) {
+                            const ctx = canvasRef.current.getContext('2d');
+                            drawCanvasHUD(ctx, timeRef.current, canvasRef.current.width, canvasRef.current.height);
+                        }
+
+                        const sub = subtitleData.find(s => timeRef.current >= s.start && timeRef.current <= s.end);
+                        if (sub?.id !== activeSubRef.current?.id) {
+                            activeSubRef.current = sub;
+                            setActiveSubtitle(sub);
+                            
+                            if (sub && [3, 5, 8, 11, 14, 17].includes(sub.id)) {
+                                triggerFlash();
+                            }
+                        }
+                    }
+                    lastNow = now;
+                    frameId = requestAnimationFrame(update);
+                };
+
+                frameId = requestAnimationFrame(update);
+                return () => cancelAnimationFrame(frameId);
+            }, [isPlaying, bgMode]);
+
+            const formatWord = (word, index) => {
+                const cleanWord = word.replace(/[^a-zA-Z0-9']/g, "");
+                let colorClass = "";
+                if (KEYWORDS.yellow.some(k => cleanWord.toLowerCase() === k.toLowerCase())) colorClass = "highlight-yellow";
+                if (KEYWORDS.green.some(k => cleanWord.toLowerCase() === k.toLowerCase())) colorClass = "highlight-green";
+                if (KEYWORDS.red.some(k => cleanWord.toLowerCase() === k.toLowerCase())) colorClass = "highlight-red";
+
+                return (
+                    <span key={index} className={`animate-pop ${colorClass}`} style={{ animationDelay: `${index * 0.08}s` }}>
+                        {word}
+                    </span>
+                );
+            };
+
+            return (
+                <div className="flex w-full h-full bg-[#0a0a0a]">
+                    
+                    {/* Painel Lateral */}
+                    <div className="w-80 h-full bg-[#111] border-r border-[#222] p-6 z-50 flex flex-col shadow-2xl">
+                        <div className="mb-8">
+                            <div className="flex items-center gap-2 mb-1">
+                                <Flame className="text-[#00FF66]" size={28} />
+                                <h1 className="text-2xl font-black text-white tracking-tighter italic">HYPE<span className="text-[#00FF66]">CUT</span></h1>
+                            </div>
+                            <p className="text-[10px] text-slate-400 uppercase font-bold tracking-[0.2em] mt-1 ml-1">Faceless/Gringo Engine</p>
+                        </div>
+
+                        <button onClick={togglePlay} className={`w-full py-5 rounded-xl flex items-center justify-center gap-3 font-black text-lg transition-all shadow-xl hover:scale-105 active:scale-95 ${isPlaying ? 'bg-white text-black' : 'bg-[#00FF66] text-black shadow-[0_0_20px_rgba(0,255,102,0.3)]'}`}>
+                            {isPlaying ? <Pause size={24}/> : <Play size={24}/>}
+                            {isPlaying ? 'PAUSAR VÍDEO' : 'GERAR RETENÇÃO'}
+                        </button>
+
+                        <div className="mt-8 space-y-6 flex-1">
+                            <div className="p-4 bg-[#1a1a1a] rounded-xl border border-[#333]">
+                                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                    <Zap size={14} className="text-[#FFE800]" />
+                                    Vídeo Fundo
+                                </h3>
+                                <input type="file" accept="video/*" className="hidden" id="videoUpload" onChange={(e) => {
+                                    if(e.target.files[0]) {
+                                        setLocalVideoUrl(URL.createObjectURL(e.target.files[0]));
+                                        setBgMode('video');
+                                    }
+                                }} />
+                                <button onClick={() => document.getElementById('videoUpload').click()} className="w-full py-3 bg-[#222] hover:bg-[#333] border border-[#444] rounded-lg text-sm font-bold transition-all mb-3 text-white">
+                                    {localVideoUrl ? "VÍDEO IMPORTADO 🔥" : "IMPORTAR VÍDEO"}
+                                </button>
+                                
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button onClick={() => setBgMode('video')} className={`py-2 text-[10px] font-black rounded border transition-all ${bgMode === 'video' ? 'bg-[#FFE800] border-[#FFE800] text-black' : 'border-[#333] text-slate-500'}`}>VÍDEO</button>
+                                    <button onClick={() => setBgMode('chroma')} className={`py-2 text-[10px] font-black rounded border transition-all ${bgMode === 'chroma' ? 'bg-[#00FF00] border-[#00FF00] text-black' : 'border-[#333] text-slate-500'}`}>CHROMA (VERDE)</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Preview Area (Simulador de Telemóvel) */}
+                    <div className="flex-1 flex items-center justify-center relative p-8 bg-[#0a0a0a] overflow-hidden">
+                        
+                        {/* Moldura do Vídeo */}
+                        <div 
+                            className="relative bg-[#00ff00] shadow-[0_0_80px_rgba(0,255,102,0.15)] overflow-hidden"
+                            style={{ aspectRatio: '9/16', height: '85vh', borderRadius: '24px', border: '2px solid #222' }}
+                        >
+                            {/* Grid Dinâmico de Fundo */}
+                            {bgMode === 'chroma' && <div className="absolute inset-0 grid-bg opacity-40 z-0"></div>}
+
+                            {/* Vídeo com Auto-Zoom Gringo */}
+                            <div className="absolute inset-0 z-0 transition-transform duration-700 ease-in-out origin-center" style={{ transform: getCameraTransform(currentTime) }}>
+                                {bgMode === 'video' ? <video ref={videoRef} src={localVideoUrl} className="w-full h-full object-cover" playsInline loop /> : <div className="w-full h-full bg-[#00FF00]"></div>}
+                                <div className="absolute inset-0 bg-black/10"></div>
+                            </div>
+
+                            {/* Flash Effect */}
+                            {flash && <div className="absolute inset-0 z-30 flash-effect pointer-events-none"></div>}
+
+                            {/* Canvas Contínuo (HUD, Miras, Audio Visualizer) */}
+                            <canvas ref={canvasRef} width="1080" height="1920" className="absolute inset-0 w-full h-full z-10 pointer-events-none" />
+
+                            {/* --- MOTION GRAPHICS REACT OVERLAYS (Movidos para a metade inferior da tela) --- */}
+                            
+                            {/* Asset 1: Pop-up Dinheiro & Estatísticas (2.0s - 5.0s) */}
+                            {currentTime > 2.0 && currentTime < 5.0 && (
+                                <div className="absolute top-[55%] left-1/2 w-[85%] max-w-[320px] z-20 pointer-events-none asset-popup">
+                                    <div className="glass-panel p-4 rounded-2xl flex items-center justify-center gap-4">
+                                        <div className="w-14 h-14 shrink-0 rounded-full bg-gradient-to-br from-[#00FF66] to-[#008833] flex items-center justify-center shadow-[0_0_20px_rgba(0,255,102,0.5)]">
+                                            <TrendingUp size={28} className="text-black" />
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] text-[#00FF66] font-bold uppercase tracking-widest">Revenue Growth</p>
+                                            <p className="text-3xl font-black text-white tracking-tighter">+$14,250</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Asset 2: Selo Confidencial (6.0s - 8.0s) */}
+                            {currentTime > 6.0 && currentTime < 8.0 && (
+                                <div className="absolute top-[55%] left-1/2 z-20 pointer-events-none asset-stamp whitespace-nowrap">
+                                    <div className="border-[6px] border-[#FF0055] px-6 py-2 rounded-lg bg-black/40 backdrop-blur-sm">
+                                        <h2 className="text-4xl md:text-5xl font-black text-[#FF0055] uppercase tracking-tighter transform scale-y-110">TOP SECRET</h2>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Asset 3: Tech Scanner / Identificação AI (15.0s - 18.0s) */}
+                            {currentTime > 15.0 && currentTime < 18.0 && (
+                                <div className="absolute top-[55%] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center gap-4">
+                                    <div className="relative w-32 h-32 asset-tech">
+                                        <div className="absolute inset-0 border-4 border-dashed border-[#FFE800] rounded-full"></div>
+                                        <div className="absolute inset-2 border-4 border-[#00FF66] rounded-full border-t-transparent opacity-50"></div>
+                                    </div>
+                                    <div className="bg-[#FFE800] text-black px-3 py-1 font-black text-sm uppercase whitespace-nowrap">AI Model Detected</div>
+                                </div>
+                            )}
+
+                            {/* Asset 4: Seta Gigante Call to Action (18.5s - 22.0s) */}
+                            {currentTime > 18.5 && currentTime < 22.0 && (
+                                <div className="absolute top-[50%] left-1/2 z-20 pointer-events-none asset-arrow-container flex flex-col items-center">
+                                    <div className="asset-arrow">
+                                        <ArrowDown size={100} className="text-[#00FF66] drop-shadow-[0_0_30px_rgba(0,255,102,0.8)]" />
+                                    </div>
+                                    <div className="bg-black/80 px-4 py-2 mt-2 rounded-xl border border-[#00FF66] whitespace-nowrap">
+                                        <p className="text-[#00FF66] font-black text-xl uppercase tracking-widest">Link Below</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Legendas Estilo Hormozi/Cashcow */}
+                            <div className="absolute bottom-36 left-0 right-0 px-6 z-40 flex flex-col items-center justify-center pointer-events-none">
+                                {activeSubtitle && (
+                                    <div className="text-center w-full max-w-[95%]">
+                                        <div className="gringo-text text-[26px] md:text-[32px] flex flex-wrap justify-center gap-x-3 gap-y-1 leading-none">
+                                            {activeSubtitle.text.split(' ').map((word, i) => formatWord(word, i))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Barra de Retenção Visual */}
+                            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-[80%] h-3 bg-black/50 rounded-full border border-white/20 z-50 overflow-hidden backdrop-blur-sm">
+                                <div 
+                                    className="h-full bg-gradient-to-r from-[#FFE800] to-[#00FF66] shadow-[0_0_15px_rgba(0,255,102,0.8)]" 
+                                    style={{ width: `${(currentTime / totalDuration) * 100}%` }}
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
